@@ -4,529 +4,612 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Random Question Generator</title>
+<title>Word + Question Generator</title>
 
 <style>
-* {
-    box-sizing: border-box;
-}
+    * { box-sizing: border-box; }
 
-body {
-    margin: 0;
-    min-height: 100vh;
-    padding: 15px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-family: Arial, sans-serif;
-    background: #f5f5f5;
-}
+    html, body {
+        margin: 0;
+        height: 100%;
+        font-family: Arial, sans-serif;
+        background: #f5f5f5;
+    }
 
-.app {
-    width: 100%;
-    max-width: 600px;
-    padding: 25px;
-    border-radius: 16px;
-    background: white;
-    box-shadow: 0 3px 12px rgba(0,0,0,0.1);
-    text-align: center;
-}
-
-h2 {
-    margin: 0 0 20px;
-    font-size: 18px;
-    color: #495057;
-}
-
-.word-display {
-    min-height: 28px;
-    margin-bottom: 20px;
-    font-size: 22px;
-    font-weight: bold;
-    color: #868e96;
-    overflow-wrap: anywhere;
-}
-
-.question-display {
-    min-height: 100px;
-    margin-bottom: 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 24px;
-    font-weight: bold;
-    line-height: 1.5;
-    color: #212529;
-    overflow-wrap: anywhere;
-}
-
-.engine-container {
-    margin-bottom: 18px;
-    text-align: left;
-}
-
-.engine-container label {
-    display: block;
-    margin-bottom: 7px;
-    font-size: 13px;
-    color: #868e96;
-}
-
-select {
-    width: 100%;
-    padding: 13px;
-    border: 1px solid #dee2e6;
-    border-radius: 9px;
-    background: white;
-    font-size: 16px;
-}
-
-button {
-    width: 100%;
-    padding: 18px;
-    border: none;
-    border-radius: 12px;
-    background: #51cf66;
-    color: white;
-    font-size: 20px;
-    font-weight: bold;
-    cursor: pointer;
-    box-shadow: 0 3px 6px rgba(0,0,0,0.15);
-}
-
-button:active {
-    transform: scale(0.97);
-}
-
-.status {
-    min-height: 18px;
-    margin-top: 15px;
-    font-size: 13px;
-    color: #868e96;
-}
-
-@media (max-width: 480px) {
     .app {
-        padding: 20px;
+        max-width: 900px;
+        height: 100dvh;
+        margin: 0 auto;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
     }
 
-    .question-display {
-        font-size: 21px;
+    .section {
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 2px 5px rgba(0,0,0,.12);
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
     }
-}
+
+    .section.words { flex: 0 0 auto; }
+    .section.questions { flex: 1; min-height: 0; }
+
+    h2 {
+        margin: 0;
+        font-size: 14px;
+        color: #495057;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+    }
+
+    .row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    button {
+        font-family: inherit;
+        border: none;
+        border-radius: 8px;
+        color: #fff;
+        font-weight: bold;
+        cursor: pointer;
+        transition: .15s;
+        box-shadow: 0 2px 5px rgba(0,0,0,.15);
+    }
+
+    button:active { transform: scale(.95); }
+
+    .green {
+        background: #51cf66;
+        height: 40px;
+        padding: 0 20px;
+        font-size: 15px;
+    }
+
+    .blue {
+        background: #339af0;
+        height: 40px;
+        padding: 0 16px;
+        font-size: 14px;
+    }
+
+    .word-display {
+        flex: 1;
+        min-height: 40px;
+        display: flex;
+        align-items: center;
+        font-size: 26px;
+        font-weight: bold;
+        color: #212529;
+        overflow-wrap: anywhere;
+    }
+
+    .word-display.empty {
+        color: #adb5bd;
+        font-size: 16px;
+        font-weight: normal;
+    }
+
+    .search-choice {
+        width: 100%;
+        height: 38px;
+        padding: 0 10px;
+        border: 1px solid #ced4da;
+        border-radius: 8px;
+        background: white;
+        font-size: 14px;
+    }
+
+    .q-list {
+        flex: 1;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        grid-template-rows: repeat(3, 1fr);
+        grid-auto-flow: column;
+        gap: 8px;
+    }
+
+    .q-btn {
+        background: #fff;
+        color: #000;
+        border: 1px solid #dee2e6;
+        min-height: 0;
+        padding: 8px 10px;
+        font-size: 14px;
+        text-align: left;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 2px;
+        box-shadow: 0 2px 5px rgba(0,0,0,.1);
+    }
+
+    .q-btn .tag {
+        font-size: 11px;
+        font-weight: bold;
+        color: #339af0;
+    }
+
+    .q-btn .txt {
+        font-weight: normal;
+        line-height: 1.25;
+        overflow: hidden;
+    }
+
+    .q-btn.done {
+        background: #ff6b6b;
+        border-color: #ff6b6b;
+    }
+
+    .q-btn.done .tag { color: #000; }
+
+    .q-btn:disabled {
+        background: rgba(255,255,255,.5);
+        border: 1px dashed rgba(0,0,0,.15);
+        box-shadow: none;
+        cursor: default;
+    }
+
+    .status {
+        min-height: 18px;
+        font-size: 12px;
+        color: #495057;
+        text-align: center;
+    }
+
+    @media (max-width: 560px) {
+        .q-list {
+            grid-template-columns: 1fr;
+            grid-template-rows: repeat(6, 1fr);
+            grid-auto-flow: row;
+        }
+
+        .word-display { font-size: 22px; }
+    }
 </style>
 </head>
 
 <body>
-
 <div class="app">
 
-    <h2>RANDOM QUESTION GENERATOR</h2>
+    <!-- WORD GENERATOR -->
+    <div class="section words">
+        <h2>1. Word</h2>
 
-    <div id="wordDisplay" class="word-display">
-        Your random word will appear here
+        <div class="row">
+            <div id="wordDisplay" class="word-display empty">
+                Press Generate Word
+            </div>
+
+            <button class="green" onclick="generateWord()">
+                Generate Word
+            </button>
+        </div>
     </div>
 
-    <div id="questionDisplay" class="question-display">
-        Press Generate to start
-    </div>
+    <!-- SEARCH DESTINATION -->
+    <div class="section">
+        <h2>Search Destination</h2>
 
-    <div class="engine-container">
-        <label for="searchEngine">SEARCH ENGINE</label>
-
-        <select id="searchEngine">
-            <option value="google">Google</option>
-            <option value="bing">Bing</option>
-            <option value="yahoo">Yahoo</option>
-            <option value="duckduckgo">DuckDuckGo</option>
+        <select id="searchChoice" class="search-choice">
+            <option value="chrome">Chrome / Browser - New Tab</option>
+            <option value="bing">Microsoft Bing</option>
         </select>
+
+        <div id="status" class="status">
+            Select a question to copy and open a new tab.
+        </div>
     </div>
 
-    <button onclick="generate()">
-        GENERATE
-    </button>
+    <!-- QUESTIONS -->
+    <div class="section questions">
+        <div class="row" style="justify-content: space-between;">
+            <h2>2. Questions (5W1H)</h2>
 
-    <div id="status" class="status">
-        Ready
+            <button class="blue" onclick="generateQuestions()">
+                New Questions
+            </button>
+        </div>
+
+        <div id="qList" class="q-list"></div>
     </div>
 
 </div>
 
 <script>
-
-// ======================================
-// 1. WORD BANK
-// ======================================
-
-const WORDS = [
-    "phone battery", "wifi router", "laptop", "umbrella",
-    "bicycle", "melatonin", "tomato plant", "cover letter",
-    "resume", "passport", "visa", "vitamin D",
-    "coffee", "green tea", "air fryer", "rice cooker",
-    "electric fan", "air conditioner", "power bank",
-    "earphones", "sunscreen", "yoga", "meditation",
-    "credit card", "insurance", "savings account",
-    "password manager", "two step verification",
-    "external hard drive", "SSD", "keyboard",
-    "backpack", "running shoes", "sleeping bag",
-    "tent", "dog vaccine", "cat food", "houseplant",
-    "compost", "solar panel", "electric car",
-    "scooter", "drone", "smartwatch", "e-book reader",
-    "microwave", "blender", "mattress", "pillow",
-    "protein powder", "stretching", "vinegar",
-    "baking soda", "olive oil", "sourdough bread"
-];
-
-
-// ======================================
-// 2. QUESTION TEMPLATES
-// ======================================
-
-const TEMPLATES = {
-
-    What: [
-        "what is {w}",
-        "what does {w} do",
-        "what is {w} used for",
-        "what is the best {w}"
-    ],
-
-    Why: [
-        "why is {w} important",
-        "why do people use {w}",
-        "why is {w} so expensive",
-        "why is my {w} not working"
-    ],
-
-    Who: [
-        "who invented {w}",
-        "who needs {w}",
-        "who sells {w}",
-        "who should not use {w}"
-    ],
-
-    When: [
-        "when was {w} invented",
-        "when should i use {w}",
-        "when to replace {w}",
-        "when is the best time to buy {w}"
-    ],
-
-    Where: [
-        "where to buy {w}",
-        "where did {w} come from",
-        "where can i learn about {w}",
-        "where to get {w} cheap"
-    ],
-
-    How: [
-        "how to use {w}",
-        "how does {w} work",
-        "how much does {w} cost",
-        "how to choose the best {w}"
-    ]
-
-};
-
-const ORDER = ["What", "Why", "Who", "When", "Where", "How"];
-
-
-// ======================================
-// 3. RANDOM HELPERS
-// ======================================
-
-function randomFrom(arr) {
-    return arr[Math.floor(Math.random() * arr.length)];
-}
-
-function randInt(min, max) {
-    return Math.floor(Math.random() * (max - min + 1)) + min;
-}
-
-
-// ======================================
-// 4. HUMAN TYPING MISTAKES
-// ======================================
-
-const mistakes = {
-
-    dropWord(t) {
-        const words = t.split(" ");
-        if (words.length < 3) return null;
-
-        words.splice(randInt(0, words.length - 1), 1);
-        return words.join(" ");
-    },
-
-    dropLetter(t) {
-        const letters = t.split("");
-        const positions = [];
-
-        letters.forEach((char, i) => {
-            if (/[a-z]/i.test(char)) positions.push(i);
-        });
-
-        if (positions.length < 5) return null;
-
-        letters.splice(randomFrom(positions), 1);
-        return letters.join("");
-    },
-
-    swapLetters(t) {
-        const positions = [];
-
-        for (let i = 0; i < t.length - 1; i++) {
-            if (/[a-z]/i.test(t[i]) && /[a-z]/i.test(t[i + 1])) {
-                positions.push(i);
-            }
-        }
-
-        if (!positions.length) return null;
-
-        const index = randomFrom(positions);
-        const arr = t.split("");
-
-        [arr[index], arr[index + 1]] =
-            [arr[index + 1], arr[index]];
-
-        return arr.join("");
-    },
-
-    doubleLetter(t) {
-        const positions = [];
-
-        for (let i = 0; i < t.length; i++) {
-            if (/[a-z]/i.test(t[i])) positions.push(i);
-        }
-
-        if (!positions.length) return null;
-
-        const index = randomFrom(positions);
-
-        return t.slice(0, index + 1) +
-               t[index] +
-               t.slice(index + 1);
-    },
-
-    wrongKey(t) {
-        const keyboard = {
-            a:"sqwz", b:"vghn", c:"xdfv", d:"serfcx",
-            e:"wsdr", f:"drtgvc", g:"ftyhbv", h:"gyujnb",
-            i:"ujko", j:"huiknm", k:"jiolm", l:"kop",
-            m:"njk", n:"bhjm", o:"iklp", p:"ol",
-            q:"wa", r:"edft", s:"awedxz", t:"rfgy",
-            u:"yhji", v:"cfgb", w:"qase", x:"zsdc",
-            y:"tghu", z:"asx"
-        };
-
-        const positions = [];
-
-        for (let i = 0; i < t.length; i++) {
-            if (/[a-z]/i.test(t[i])) positions.push(i);
-        }
-
-        if (!positions.length) return null;
-
-        const index = randomFrom(positions);
-        const original = t[index].toLowerCase();
-        const replacement = randomFrom(keyboard[original]);
-
-        return t.slice(0, index) +
-               (t[index] === original
-                    ? replacement
-                    : replacement.toUpperCase()) +
-               t.slice(index + 1);
-    },
-
-    cutOff(t) {
-        if (t.length < 14) return null;
-
-        return t.slice(
-            0,
-            randInt(Math.ceil(t.length * 0.65), t.length - 3)
-        ).trimEnd();
-    },
-
-    cutWords(t) {
-        const words = t.split(" ");
-        if (words.length < 4) return null;
-
-        return words.slice(
-            0,
-            randInt(Math.ceil(words.length * 0.65), words.length - 1)
-        ).join(" ");
-    }
-
-};
-
-
-// ======================================
-// 5. HUMANIZE QUESTION
-// ======================================
-
-function humanize(text) {
-
-    let result = Math.random() < 0.8
-        ? text.toLowerCase()
-        : text;
-
-    const passes = Math.random() < 0.35 ? 2 : 1;
-    const names = Object.keys(mistakes);
-    const used = new Set();
-
-    for (let n = 0; n < passes; n++) {
-
-        for (let tries = 0; tries < 8; tries++) {
-
-            const name = randomFrom(names);
-
-            if (used.has(name)) continue;
-
-            const output = mistakes[name](result);
-
-            if (output && output !== result) {
-                result = output;
-                used.add(name);
-                break;
-            }
-        }
-    }
-
-    const cut = used.has("cutOff") || used.has("cutWords");
-
-    if (!cut && Math.random() < 0.3) {
-        result += "?";
-    }
-
-    if (Math.random() < 0.2) {
-        result = result.charAt(0).toUpperCase() + result.slice(1);
-    }
-
-    return result;
-}
-
-
-// ======================================
-// 6. SEARCH ENGINE HOMEPAGES
-// ======================================
-
-function getHomepage(engine) {
-
-    const homepages = {
-        google: "https://www.google.com/",
-        bing: "https://www.bing.com/",
-        yahoo: "https://www.yahoo.com/",
-        duckduckgo: "https://duckduckgo.com/"
+    /* WORD BANK */
+
+    const WORDS = [
+        "phone battery","wifi router","laptop","umbrella","bicycle",
+        "melatonin","tomato plant","cover letter","resume","passport",
+        "visa","vitamin D","coffee","green tea","air fryer","rice cooker",
+        "electric fan","air conditioner","power bank","earphones",
+        "sunscreen","yoga","meditation","credit card","insurance",
+        "savings account","password manager","two step verification",
+        "external hard drive","SSD","keyboard","backpack","running shoes",
+        "sleeping bag","tent","dog vaccine","cat food","houseplant",
+        "compost","solar panel","electric car","scooter","drone",
+        "smartwatch","e-book reader","microwave","blender","mattress",
+        "pillow","protein powder","stretching","vinegar","baking soda",
+        "olive oil","sourdough bread"
+    ];
+
+    /* QUESTION TEMPLATES */
+
+    const TEMPLATES = {
+        What: [
+            "what is {w}",
+            "what does {w} do",
+            "what is {w} used for",
+            "what is the best {w}"
+        ],
+
+        Why: [
+            "why is {w} important",
+            "why do people use {w}",
+            "why is {w} so expensive",
+            "why is my {w} not working"
+        ],
+
+        Who: [
+            "who invented {w}",
+            "who needs {w}",
+            "who sells {w}",
+            "who should not use {w}"
+        ],
+
+        When: [
+            "when was {w} invented",
+            "when should i use {w}",
+            "when to replace {w}",
+            "when is the best time to buy {w}"
+        ],
+
+        Where: [
+            "where to buy {w}",
+            "where did {w} come from",
+            "where can i learn about {w}",
+            "where to get {w} cheap"
+        ],
+
+        How: [
+            "how to use {w}",
+            "how does {w} work",
+            "how much does {w} cost",
+            "how to choose {w}"
+        ]
     };
 
-    return homepages[engine] || homepages.google;
-}
+    const ORDER = ["What", "Why", "Who", "When", "Where", "How"];
 
+    let currentWord = null;
 
-// ======================================
-// 7. COPY QUESTION
-// ======================================
+    function randomFrom(list) {
+        return list[Math.floor(Math.random() * list.length)];
+    }
 
-async function copyQuestion(question) {
+    function randInt(min, max) {
+        return min + Math.floor(Math.random() * (max - min + 1));
+    }
 
-    try {
+    /* HUMAN TYPING MISTAKES */
 
-        await navigator.clipboard.writeText(question);
-        return true;
+    const keyNeighbours = {
+        a:"sq", b:"vn", c:"xv", d:"sf", e:"wr",
+        f:"dg", g:"fh", h:"gj", i:"uo", j:"hk",
+        k:"jl", l:"k", m:"n", n:"bm", o:"ip",
+        p:"o", q:"w", r:"et", s:"ad", t:"ry",
+        u:"yi", v:"cb", w:"qe", x:"zc", y:"tu", z:"x"
+    };
 
-    } catch (error) {
+    function pickWordIndex(words, minLen) {
+        const ok = words
+            .map((w, i) => w.length >= minLen ? i : -1)
+            .filter(i => i >= 0);
+
+        return ok.length ? randomFrom(ok) : -1;
+    }
+
+    const mistakes = {
+        dropWord(t) {
+            const w = t.split(" ");
+            if (w.length < 4) return null;
+
+            w.splice(randInt(1, w.length - 1), 1);
+            return w.join(" ");
+        },
+
+        dropLetter(t) {
+            const w = t.split(" ");
+            const i = pickWordIndex(w, 4);
+            if (i < 0) return null;
+
+            const p = randInt(1, w[i].length - 1);
+            w[i] = w[i].slice(0, p) + w[i].slice(p + 1);
+
+            return w.join(" ");
+        },
+
+        swapLetters(t) {
+            const w = t.split(" ");
+            const i = pickWordIndex(w, 4);
+            if (i < 0) return null;
+
+            const p = randInt(0, w[i].length - 2);
+            const c = w[i].split("");
+
+            [c[p], c[p + 1]] = [c[p + 1], c[p]];
+            w[i] = c.join("");
+
+            return w.join(" ");
+        },
+
+        doubleLetter(t) {
+            const w = t.split(" ");
+            const i = pickWordIndex(w, 3);
+            if (i < 0) return null;
+
+            const p = randInt(0, w[i].length - 1);
+            w[i] = w[i].slice(0, p) + w[i][p] + w[i].slice(p);
+
+            return w.join(" ");
+        },
+
+        wrongKey(t) {
+            const w = t.split(" ");
+            const i = pickWordIndex(w, 3);
+            if (i < 0) return null;
+
+            const p = randInt(0, w[i].length - 1);
+            const ch = w[i][p].toLowerCase();
+
+            if (!keyNeighbours[ch]) return null;
+
+            w[i] = w[i].slice(0, p) +
+                randomFrom(keyNeighbours[ch].split("")) +
+                w[i].slice(p + 1);
+
+            return w.join(" ");
+        },
+
+        cutOff(t) {
+            if (t.length < 14) return null;
+
+            return t.slice(
+                0,
+                randInt(Math.ceil(t.length * 0.65), t.length - 3)
+            ).trimEnd();
+        },
+
+        cutWords(t) {
+            const w = t.split(" ");
+            if (w.length < 4) return null;
+
+            return w.slice(
+                0,
+                randInt(Math.ceil(w.length * 0.65), w.length - 1)
+            ).join(" ");
+        }
+    };
+
+    function humanize(text) {
+        let result = Math.random() < 0.8
+            ? text.toLowerCase()
+            : text;
+
+        const passes = Math.random() < 0.35 ? 2 : 1;
+
+        const names = Object.keys(mistakes)
+            .filter(n => passes === 1 || !/^cut/.test(n));
+
+        const used = new Set();
+
+        for (let n = 0; n < passes; n++) {
+            for (let tries = 0; tries < 8; tries++) {
+                const name = randomFrom(names);
+
+                if (used.has(name)) continue;
+
+                const out = mistakes[name](result);
+
+                if (out && out !== result) {
+                    result = out;
+                    used.add(name);
+                    break;
+                }
+            }
+        }
+
+        const cut = used.has("cutOff") || used.has("cutWords");
+
+        if (!cut && Math.random() < 0.3) {
+            result += "?";
+        }
+
+        if (Math.random() < 0.2) {
+            result = result.charAt(0).toUpperCase() + result.slice(1);
+        }
+
+        return result;
+    }
+
+    /* GENERATE WORD */
+
+    function generateWord() {
+        let w;
+
+        do {
+            w = randomFrom(WORDS);
+        } while (w === currentWord && WORDS.length > 1);
+
+        currentWord = w;
+
+        const d = document.getElementById("wordDisplay");
+
+        d.textContent = w;
+        d.classList.remove("empty");
+
+        generateQuestions();
+    }
+
+    /* GENERATE QUESTIONS */
+
+    function generateQuestions() {
+        const list = document.getElementById("qList");
+
+        list.innerHTML = "";
+
+        ORDER.forEach(type => {
+            const b = document.createElement("button");
+            b.className = "q-btn";
+
+            if (!currentWord) {
+                b.disabled = true;
+                b.innerHTML =
+                    '<span class="tag">' + type +
+                    '</span><span class="txt">-</span>';
+
+                list.appendChild(b);
+                return;
+            }
+
+            const q = humanize(
+                randomFrom(TEMPLATES[type]).replace("{w}", currentWord)
+            );
+
+            const tag = document.createElement("span");
+            tag.className = "tag";
+            tag.textContent = type;
+
+            const t = document.createElement("span");
+            t.className = "txt";
+            t.textContent = q;
+
+            b.appendChild(tag);
+            b.appendChild(t);
+
+            b.onclick = () => openQuestion(b, q, t);
+
+            list.appendChild(b);
+        });
+    }
+
+    /* FALLBACK COPY METHOD */
+
+    function copyFallback(text) {
+        const ta = document.createElement("textarea");
+
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        ta.style.top = "0";
+        ta.style.opacity = "0";
+
+        document.body.appendChild(ta);
+
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, ta.value.length);
+
+        let success = false;
 
         try {
-
-            const textarea = document.createElement("textarea");
-
-            textarea.value = question;
-            textarea.style.position = "fixed";
-            textarea.style.opacity = "0";
-
-            document.body.appendChild(textarea);
-
-            textarea.focus();
-            textarea.select();
-
-            const copied = document.execCommand("copy");
-
-            document.body.removeChild(textarea);
-
-            return copied;
-
-        } catch (error) {
-
-            return false;
-
+            success = document.execCommand("copy");
+        } catch (e) {
+            success = false;
         }
-    }
-}
 
+        document.body.removeChild(ta);
 
-// ======================================
-// 8. GENERATE
-// ======================================
-
-let currentWord = "";
-let currentQuestion = "";
-
-async function generate() {
-
-    // Generate a different random word
-    let word;
-
-    do {
-        word = randomFrom(WORDS);
-    } while (word === currentWord && WORDS.length > 1);
-
-    currentWord = word;
-
-    // Generate question
-    const type = randomFrom(ORDER);
-    const template = randomFrom(TEMPLATES[type]);
-
-    currentQuestion = humanize(
-        template.replace("{w}", word)
-    );
-
-    // Display result
-    document.getElementById("wordDisplay").textContent = word;
-
-    document.getElementById("questionDisplay").textContent =
-        currentQuestion;
-
-    const status = document.getElementById("status");
-
-    status.textContent = "Copying question and opening new tab...";
-
-    // Open selected search engine homepage
-    const engine = document.getElementById("searchEngine").value;
-    const newTab = window.open(getHomepage(engine), "_blank");
-
-    if (newTab) {
-        newTab.opener = null;
+        return success;
     }
 
-    // Copy question
-    const copied = await copyQuestion(currentQuestion);
+    /* COPY QUESTION */
 
-    if (copied && newTab) {
-        status.textContent =
-            "✓ Question copied! New tab opened. Paste it into the search box.";
+    async function copyQuestion(text) {
+        // Preferred method for HTTPS websites and supported browsers
+        if (navigator.clipboard && window.isSecureContext) {
+            try {
+                await navigator.clipboard.writeText(text);
+                return true;
+            } catch (e) {
+                // Continue to fallback
+            }
+        }
 
-    } else if (copied) {
-        status.textContent =
-            "✓ Question copied! Allow pop-ups to open the new tab.";
-
-    } else {
-        status.textContent =
-            "New tab opened, but copying failed. Please copy manually.";
+        return copyFallback(text);
     }
 
-}
+    /* OPEN NEW TAB + COPY */
+
+    async function openQuestion(button, question, span) {
+        const choice = document.getElementById("searchChoice").value;
+        const status = document.getElementById("status");
+
+        /*
+          Open the tab immediately while the user is clicking.
+          This helps avoid popup blockers.
+        */
+
+        let newTab = null;
+
+        if (choice === "bing") {
+            newTab = window.open(
+                "https://www.bing.com/",
+                "_blank"
+            );
+        } else {
+            newTab = window.open(
+                "about:blank",
+                "_blank"
+            );
+        }
+
+        if (newTab) {
+            try {
+                newTab.opener = null;
+            } catch (e) {}
+        }
+
+        // Copy the question
+        status.textContent = "Copying question...";
+
+        const copied = await copyQuestion(question);
+
+        button.classList.add("done");
+
+        if (copied) {
+            span.textContent = "Copied!";
+            status.textContent =
+                "Question copied! Paste it into the new tab.";
+        } else {
+            span.textContent = "Copy failed";
+            status.textContent =
+                "Automatic copying was blocked. Please copy the question manually.";
+
+            // Selectable text remains visible on the question button.
+            span.textContent = question;
+        }
+
+        setTimeout(() => {
+            span.textContent = question;
+        }, 1500);
+    }
+
+    /* INITIAL DISPLAY */
+
+    generateQuestions();
 
 </script>
-
 </body>
 </html>
