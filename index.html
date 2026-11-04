@@ -1,0 +1,468 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Random Question Generator</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f5f5f5;
+    font-family: Arial, sans-serif;
+}
+
+.container {
+    width: 90%;
+    max-width: 600px;
+    text-align: center;
+    background: white;
+    padding: 30px;
+    border-radius: 16px;
+    box-shadow: 0 3px 12px rgba(0,0,0,.1);
+}
+
+h2 {
+    margin-top: 0;
+    color: #333;
+}
+
+.word {
+    color: #888;
+    font-size: 14px;
+    margin: 25px 0 10px;
+}
+
+.question {
+    min-height: 90px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow-wrap: anywhere;
+    font-size: 27px;
+    font-weight: bold;
+    color: #222;
+    margin-bottom: 25px;
+}
+
+button {
+    width: 100%;
+    padding: 20px;
+    border: none;
+    border-radius: 10px;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .15s;
+}
+
+button:active {
+    transform: scale(.97);
+}
+
+.generate {
+    background: #51cf66;
+    color: white;
+}
+
+.generate:hover {
+    background: #40c057;
+}
+
+.status {
+    height: 20px;
+    margin-top: 15px;
+    color: #51a66b;
+    font-size: 13px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Random Question Generator</h2>
+
+    <div class="word" id="wordDisplay">
+        Generated Word: -
+    </div>
+
+    <div class="question" id="questionDisplay">
+        Press Generate
+    </div>
+
+    <button class="generate" onclick="generate()">
+        GENERATE
+    </button>
+
+    <div class="status" id="status"></div>
+
+</div>
+
+<script>
+
+// ======================================
+// WORD BANK
+// ======================================
+
+const WORDS = [
+    "phone battery", "wifi router", "laptop",
+    "umbrella", "bicycle", "melatonin",
+    "tomato plant", "cover letter", "resume",
+    "passport", "visa", "vitamin D",
+    "coffee", "green tea", "air fryer",
+    "rice cooker", "electric fan",
+    "air conditioner", "power bank",
+    "earphones", "sunscreen", "yoga",
+    "meditation", "credit card", "insurance",
+    "savings account", "password manager",
+    "two step verification",
+    "external hard drive", "SSD",
+    "keyboard", "backpack", "running shoes",
+    "sleeping bag", "tent", "dog vaccine",
+    "cat food", "houseplant", "compost",
+    "solar panel", "electric car", "scooter",
+    "drone", "smartwatch", "e-book reader",
+    "microwave", "blender", "mattress",
+    "pillow", "protein powder", "stretching",
+    "vinegar", "baking soda", "olive oil",
+    "sourdough bread"
+];
+
+// ======================================
+// QUESTION TEMPLATES
+// ======================================
+
+const TEMPLATES = {
+
+    What: [
+        "what is {w}",
+        "what does {w} do",
+        "what is {w} used for",
+        "what is the best {w}"
+    ],
+
+    Why: [
+        "why is {w} important",
+        "why do people use {w}",
+        "why is {w} so expensive",
+        "why is my {w} not working"
+    ],
+
+    Who: [
+        "who invented {w}",
+        "who needs {w}",
+        "who sells {w}",
+        "who should not use {w}"
+    ],
+
+    When: [
+        "when was {w} invented",
+        "when should i use {w}",
+        "when to replace {w}",
+        "when is the best time to buy {w}"
+    ],
+
+    Where: [
+        "where to buy {w}",
+        "where did {w} come from",
+        "where can i learn about {w}",
+        "where to get {w} cheap"
+    ],
+
+    How: [
+        "how to use {w}",
+        "how does {w} work",
+        "how much does {w} cost",
+        "how to choose {w}"
+    ]
+
+};
+
+// ======================================
+// RANDOM FUNCTIONS
+// ======================================
+
+function randomFrom(list) {
+    return list[Math.floor(Math.random() * list.length)];
+}
+
+function randInt(min, max) {
+    return min + Math.floor(Math.random() * (max - min + 1));
+}
+
+let currentWord = null;
+let currentQuestion = "";
+
+// ======================================
+// HUMAN TYPING MISTAKES
+// ======================================
+
+const keyNeighbours = {
+    a:"sq", b:"vn", c:"xv", d:"sf",
+    e:"wr", f:"dg", g:"fh", h:"gj",
+    i:"uo", j:"hk", k:"jl", l:"k",
+    m:"n", n:"bm", o:"ip", p:"o",
+    q:"w", r:"et", s:"ad", t:"ry",
+    u:"yi", v:"cb", w:"qe", x:"zc",
+    y:"tu", z:"x"
+};
+
+function pickWordIndex(words, minLen) {
+
+    const ok = words
+        .map((w, i) => w.length >= minLen ? i : -1)
+        .filter(i => i >= 0);
+
+    return ok.length ? randomFrom(ok) : -1;
+}
+
+const mistakes = {
+
+    // Remove a random word
+    dropWord(t) {
+
+        const w = t.split(" ");
+
+        if (w.length < 4) return null;
+
+        w.splice(randInt(1, w.length - 1), 1);
+
+        return w.join(" ");
+    },
+
+    // Remove a random letter
+    dropLetter(t) {
+
+        const w = t.split(" ");
+        const i = pickWordIndex(w, 4);
+
+        if (i < 0) return null;
+
+        const p = randInt(1, w[i].length - 1);
+
+        w[i] = w[i].slice(0, p) + w[i].slice(p + 1);
+
+        return w.join(" ");
+    },
+
+    // Swap two letters
+    swapLetters(t) {
+
+        const w = t.split(" ");
+        const i = pickWordIndex(w, 4);
+
+        if (i < 0) return null;
+
+        const p = randInt(0, w[i].length - 2);
+        const c = w[i].split("");
+
+        [c[p], c[p + 1]] = [c[p + 1], c[p]];
+
+        w[i] = c.join("");
+
+        return w.join(" ");
+    },
+
+    // Double a random letter
+    doubleLetter(t) {
+
+        const w = t.split(" ");
+        const i = pickWordIndex(w, 3);
+
+        if (i < 0) return null;
+
+        const p = randInt(0, w[i].length - 1);
+
+        w[i] = w[i].slice(0, p) +
+               w[i][p] +
+               w[i].slice(p);
+
+        return w.join(" ");
+    },
+
+    // Press a neighbouring keyboard key
+    wrongKey(t) {
+
+        const w = t.split(" ");
+        const i = pickWordIndex(w, 3);
+
+        if (i < 0) return null;
+
+        const p = randInt(0, w[i].length - 1);
+        const ch = w[i][p].toLowerCase();
+
+        if (!keyNeighbours[ch]) return null;
+
+        w[i] = w[i].slice(0, p) +
+               randomFrom(keyNeighbours[ch].split("")) +
+               w[i].slice(p + 1);
+
+        return w.join(" ");
+    },
+
+    // Cut off the sentence
+    cutOff(t) {
+
+        if (t.length < 14) return null;
+
+        return t.slice(
+            0,
+            randInt(Math.ceil(t.length * 0.65), t.length - 3)
+        ).trimEnd();
+    },
+
+    // Remove the ending words
+    cutWords(t) {
+
+        const w = t.split(" ");
+
+        if (w.length < 4) return null;
+
+        return w.slice(
+            0,
+            randInt(Math.ceil(w.length * 0.65), w.length - 1)
+        ).join(" ");
+    }
+
+};
+
+// ======================================
+// APPLY RANDOM HUMAN ERRORS
+// ======================================
+
+function humanize(text) {
+
+    // 80% chance of lowercase typing
+    let result = Math.random() < 0.8
+        ? text.toLowerCase()
+        : text;
+
+    // Sometimes apply two mistakes
+    const passes = Math.random() < 0.35 ? 2 : 1;
+
+    const names = Object.keys(mistakes).filter(
+        n => passes === 1 || !/^cut/.test(n)
+    );
+
+    const used = new Set();
+
+    for (let n = 0; n < passes; n++) {
+
+        for (let tries = 0; tries < 8; tries++) {
+
+            const name = randomFrom(names);
+
+            if (used.has(name)) continue;
+
+            const out = mistakes[name](result);
+
+            if (out && out !== result) {
+
+                result = out;
+                used.add(name);
+
+                break;
+            }
+        }
+    }
+
+    // Sometimes remove question mark
+    const cut = used.has("cutOff") || used.has("cutWords");
+
+    if (!cut && Math.random() < 0.3) {
+        result += "?";
+    }
+
+    // Sometimes capitalize the first letter
+    if (Math.random() < 0.2) {
+        result = result.charAt(0).toUpperCase() + result.slice(1);
+    }
+
+    return result;
+}
+
+// ======================================
+// GENERATE AND AUTOMATICALLY COPY
+// ======================================
+
+async function generate() {
+
+    // Generate a different word
+    let word;
+
+    do {
+        word = randomFrom(WORDS);
+    } while (word === currentWord && WORDS.length > 1);
+
+    currentWord = word;
+
+    // Randomly select question category
+    const types = Object.keys(TEMPLATES);
+    const type = randomFrom(types);
+
+    // Randomly select question template
+    const template = randomFrom(TEMPLATES[type]);
+
+    // Insert generated word
+    const original = template.replace("{w}", word);
+
+    // Apply random human mistakes
+    currentQuestion = humanize(original);
+
+    // Display generated word
+    document.getElementById("wordDisplay").textContent =
+        "Generated Word: " + word;
+
+    // Display generated question
+    document.getElementById("questionDisplay").textContent =
+        currentQuestion;
+
+    // Automatically copy question
+    const status = document.getElementById("status");
+
+    try {
+
+        await navigator.clipboard.writeText(currentQuestion);
+
+        status.textContent = "✓ Copied successfully!";
+
+    } catch (err) {
+
+        // Fallback for clipboard access
+        const textarea = document.createElement("textarea");
+
+        textarea.value = currentQuestion;
+
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+
+        document.body.appendChild(textarea);
+
+        textarea.select();
+
+        const copied = document.execCommand("copy");
+
+        document.body.removeChild(textarea);
+
+        status.textContent = copied
+            ? "✓ Copied successfully!"
+            : "Unable to copy automatically.";
+    }
+}
+
+</script>
+
+</body>
+</html>
