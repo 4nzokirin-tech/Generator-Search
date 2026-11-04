@@ -4,7 +4,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>Random Question Generator</title>
 
 <style>
@@ -12,27 +11,23 @@
     box-sizing: border-box;
 }
 
-html, body {
-    margin: 0;
-    min-height: 100%;
-    font-family: Arial, sans-serif;
-    background: #f5f5f5;
-}
-
 body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 15px;
     display: flex;
     justify-content: center;
     align-items: center;
-    min-height: 100vh;
-    padding: 15px;
+    font-family: Arial, sans-serif;
+    background: #f5f5f5;
 }
 
 .app {
     width: 100%;
     max-width: 600px;
-    background: white;
     padding: 25px;
     border-radius: 16px;
+    background: white;
     box-shadow: 0 3px 12px rgba(0,0,0,0.1);
     text-align: center;
 }
@@ -44,37 +39,37 @@ h2 {
 }
 
 .word-display {
+    min-height: 28px;
+    margin-bottom: 20px;
     font-size: 22px;
     font-weight: bold;
     color: #868e96;
-    margin-bottom: 20px;
-    min-height: 28px;
     overflow-wrap: anywhere;
 }
 
 .question-display {
+    min-height: 100px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     font-size: 24px;
     font-weight: bold;
     line-height: 1.5;
     color: #212529;
-    min-height: 100px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
     overflow-wrap: anywhere;
-    margin-bottom: 20px;
 }
 
 .engine-container {
-    text-align: left;
     margin-bottom: 18px;
+    text-align: left;
 }
 
 .engine-container label {
     display: block;
+    margin-bottom: 7px;
     font-size: 13px;
     color: #868e96;
-    margin-bottom: 7px;
 }
 
 select {
@@ -82,23 +77,21 @@ select {
     padding: 13px;
     border: 1px solid #dee2e6;
     border-radius: 9px;
-    font-size: 16px;
     background: white;
-    outline: none;
+    font-size: 16px;
 }
 
 button {
     width: 100%;
+    padding: 18px;
     border: none;
     border-radius: 12px;
     background: #51cf66;
     color: white;
     font-size: 20px;
     font-weight: bold;
-    padding: 18px;
     cursor: pointer;
     box-shadow: 0 3px 6px rgba(0,0,0,0.15);
-    transition: 0.15s;
 }
 
 button:active {
@@ -106,10 +99,10 @@ button:active {
 }
 
 .status {
+    min-height: 18px;
     margin-top: 15px;
     font-size: 13px;
     color: #868e96;
-    min-height: 18px;
 }
 
 @media (max-width: 480px) {
@@ -119,10 +112,6 @@ button:active {
 
     .question-display {
         font-size: 21px;
-    }
-
-    button {
-        font-size: 18px;
     }
 }
 </style>
@@ -142,9 +131,7 @@ button:active {
         Press Generate to start
     </div>
 
-    <!-- SEARCH ENGINE SELECTION -->
     <div class="engine-container">
-
         <label for="searchEngine">SEARCH ENGINE</label>
 
         <select id="searchEngine">
@@ -153,7 +140,6 @@ button:active {
             <option value="yahoo">Yahoo</option>
             <option value="duckduckgo">DuckDuckGo</option>
         </select>
-
     </div>
 
     <button onclick="generate()">
@@ -165,7 +151,6 @@ button:active {
     </div>
 
 </div>
-
 
 <script>
 
@@ -267,13 +252,9 @@ const mistakes = {
 
     dropWord(t) {
         const words = t.split(" ");
-
         if (words.length < 3) return null;
 
-        const index = randInt(0, words.length - 1);
-
-        words.splice(index, 1);
-
+        words.splice(randInt(0, words.length - 1), 1);
         return words.join(" ");
     },
 
@@ -287,10 +268,7 @@ const mistakes = {
 
         if (positions.length < 5) return null;
 
-        const index = randomFrom(positions);
-
-        letters.splice(index, 1);
-
+        letters.splice(randomFrom(positions), 1);
         return letters.join("");
     },
 
@@ -332,15 +310,13 @@ const mistakes = {
 
     wrongKey(t) {
         const keyboard = {
-            a: "sqwz", b: "vghn", c: "xdfv",
-            d: "serfcx", e: "wsdr", f: "drtgvc",
-            g: "ftyhbv", h: "gyujnb", i: "ujko",
-            j: "huiknm", k: "jiolm", l: "kop",
-            m: "njk", n: "bhjm", o: "iklp",
-            p: "ol", q: "wa", r: "edft",
-            s: "awedxz", t: "rfgy", u: "yhji",
-            v: "cfgb", w: "qase", x: "zsdc",
-            y: "tghu", z: "asx"
+            a:"sqwz", b:"vghn", c:"xdfv", d:"serfcx",
+            e:"wsdr", f:"drtgvc", g:"ftyhbv", h:"gyujnb",
+            i:"ujko", j:"huiknm", k:"jiolm", l:"kop",
+            m:"njk", n:"bhjm", o:"iklp", p:"ol",
+            q:"wa", r:"edft", s:"awedxz", t:"rfgy",
+            u:"yhji", v:"cfgb", w:"qase", x:"zsdc",
+            y:"tghu", z:"asx"
         };
 
         const positions = [];
@@ -373,15 +349,11 @@ const mistakes = {
 
     cutWords(t) {
         const words = t.split(" ");
-
         if (words.length < 4) return null;
 
         return words.slice(
             0,
-            randInt(
-                Math.ceil(words.length * 0.65),
-                words.length - 1
-            )
+            randInt(Math.ceil(words.length * 0.65), words.length - 1)
         ).join(" ");
     }
 
@@ -399,7 +371,6 @@ function humanize(text) {
         : text;
 
     const passes = Math.random() < 0.35 ? 2 : 1;
-
     const names = Object.keys(mistakes);
     const used = new Set();
 
@@ -428,8 +399,7 @@ function humanize(text) {
     }
 
     if (Math.random() < 0.2) {
-        result = result.charAt(0).toUpperCase() +
-                 result.slice(1);
+        result = result.charAt(0).toUpperCase() + result.slice(1);
     }
 
     return result;
@@ -437,43 +407,73 @@ function humanize(text) {
 
 
 // ======================================
-// 6. SEARCH ENGINE URL
+// 6. SEARCH ENGINE HOMEPAGES
 // ======================================
 
-function getSearchURL(question, engine) {
+function getHomepage(engine) {
 
-    const query = encodeURIComponent(question);
-
-    const searchEngines = {
-
-        google:
-            `https://www.google.com/search?q=${query}`,
-
-        bing:
-            `https://www.bing.com/search?q=${query}`,
-
-        yahoo:
-            `https://search.yahoo.com/search?p=${query}`,
-
-        duckduckgo:
-            `https://duckduckgo.com/?q=${query}`
-
+    const homepages = {
+        google: "https://www.google.com/",
+        bing: "https://www.bing.com/",
+        yahoo: "https://www.yahoo.com/",
+        duckduckgo: "https://duckduckgo.com/"
     };
 
-    return searchEngines[engine] || searchEngines.google;
+    return homepages[engine] || homepages.google;
 }
 
 
 // ======================================
-// 7. GENERATE QUESTION
+// 7. COPY QUESTION
+// ======================================
+
+async function copyQuestion(question) {
+
+    try {
+
+        await navigator.clipboard.writeText(question);
+        return true;
+
+    } catch (error) {
+
+        try {
+
+            const textarea = document.createElement("textarea");
+
+            textarea.value = question;
+            textarea.style.position = "fixed";
+            textarea.style.opacity = "0";
+
+            document.body.appendChild(textarea);
+
+            textarea.focus();
+            textarea.select();
+
+            const copied = document.execCommand("copy");
+
+            document.body.removeChild(textarea);
+
+            return copied;
+
+        } catch (error) {
+
+            return false;
+
+        }
+    }
+}
+
+
+// ======================================
+// 8. GENERATE
 // ======================================
 
 let currentWord = "";
 let currentQuestion = "";
 
-function generate() {
+async function generate() {
 
-    // Select a different word
+    // Generate a different random word
     let word;
 
     do {
@@ -482,19 +482,15 @@ function generate() {
 
     currentWord = word;
 
-    // Select random question category
+    // Generate question
     const type = randomFrom(ORDER);
-
-    // Select random template
     const template = randomFrom(TEMPLATES[type]);
 
-    // Build question
-    const question = template.replace("{w}", word);
+    currentQuestion = humanize(
+        template.replace("{w}", word)
+    );
 
-    // Add typing mistakes
-    currentQuestion = humanize(question);
-
-    // Update display
+    // Display result
     document.getElementById("wordDisplay").textContent = word;
 
     document.getElementById("questionDisplay").textContent =
@@ -502,78 +498,30 @@ function generate() {
 
     const status = document.getElementById("status");
 
-    status.textContent = "Opening search engine...";
+    status.textContent = "Copying question and opening new tab...";
 
-    // Get selected search engine
+    // Open selected search engine homepage
     const engine = document.getElementById("searchEngine").value;
-
-    // Prepare search URL
-    const searchURL = getSearchURL(currentQuestion, engine);
-
-    // Open tab immediately during the button click
-    const newTab = window.open(searchURL, "_blank");
+    const newTab = window.open(getHomepage(engine), "_blank");
 
     if (newTab) {
         newTab.opener = null;
     }
 
     // Copy question
-    if (navigator.clipboard && navigator.clipboard.writeText) {
+    const copied = await copyQuestion(currentQuestion);
 
-        navigator.clipboard.writeText(currentQuestion)
-            .then(() => {
-                status.textContent = newTab
-                    ? "✓ Question copied! Search opened."
-                    : "✓ Question copied! Allow pop-ups to open search.";
-            })
-            .catch(() => {
-                copyFallback(currentQuestion, newTab);
-            });
+    if (copied && newTab) {
+        status.textContent =
+            "✓ Question copied! New tab opened. Paste it into the search box.";
+
+    } else if (copied) {
+        status.textContent =
+            "✓ Question copied! Allow pop-ups to open the new tab.";
 
     } else {
-
-        copyFallback(currentQuestion, newTab);
-
-    }
-
-}
-
-
-// ======================================
-// 8. CLIPBOARD FALLBACK
-// ======================================
-
-function copyFallback(text, newTab) {
-
-    try {
-
-        const textarea = document.createElement("textarea");
-
-        textarea.value = text;
-        textarea.style.position = "fixed";
-        textarea.style.opacity = "0";
-
-        document.body.appendChild(textarea);
-
-        textarea.focus();
-        textarea.select();
-
-        const copied = document.execCommand("copy");
-
-        document.body.removeChild(textarea);
-
-        document.getElementById("status").textContent =
-            copied
-                ? (newTab
-                    ? "✓ Question copied! Search opened."
-                    : "✓ Question copied! Allow pop-ups to open search.")
-                : "Search opened, but automatic copying failed.";
-
-    } catch (error) {
-
-        document.getElementById("status").textContent =
-            "Search opened, but automatic copying failed.";
-
+        status.textContent =
+            "New tab opened, but copying failed. Please copy manually.";
     }
 
 }
