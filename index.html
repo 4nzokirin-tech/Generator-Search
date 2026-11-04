@@ -79,7 +79,7 @@ button:active {
 }
 
 .status {
-    height: 20px;
+    min-height: 20px;
     margin-top: 15px;
     color: #51a66b;
     font-size: 13px;
@@ -323,7 +323,7 @@ const mistakes = {
         ).trimEnd();
     },
 
-    // Remove the ending words
+    // Remove ending words
     cutWords(t) {
 
         const w = t.split(" ");
@@ -344,12 +344,10 @@ const mistakes = {
 
 function humanize(text) {
 
-    // 80% chance of lowercase typing
     let result = Math.random() < 0.8
         ? text.toLowerCase()
         : text;
 
-    // Sometimes apply two mistakes
     const passes = Math.random() < 0.35 ? 2 : 1;
 
     const names = Object.keys(mistakes).filter(
@@ -378,14 +376,12 @@ function humanize(text) {
         }
     }
 
-    // Sometimes remove question mark
     const cut = used.has("cutOff") || used.has("cutWords");
 
     if (!cut && Math.random() < 0.3) {
         result += "?";
     }
 
-    // Sometimes capitalize the first letter
     if (Math.random() < 0.2) {
         result = result.charAt(0).toUpperCase() + result.slice(1);
     }
@@ -394,7 +390,7 @@ function humanize(text) {
 }
 
 // ======================================
-// GENERATE AND AUTOMATICALLY COPY
+// GENERATE + COPY + OPEN BING
 // ======================================
 
 async function generate() {
@@ -408,17 +404,17 @@ async function generate() {
 
     currentWord = word;
 
-    // Randomly select question category
+    // Select random question category
     const types = Object.keys(TEMPLATES);
     const type = randomFrom(types);
 
-    // Randomly select question template
+    // Select random question template
     const template = randomFrom(TEMPLATES[type]);
 
-    // Insert generated word
+    // Insert word into question
     const original = template.replace("{w}", word);
 
-    // Apply random human mistakes
+    // Apply random typing mistakes
     currentQuestion = humanize(original);
 
     // Display generated word
@@ -429,22 +425,34 @@ async function generate() {
     document.getElementById("questionDisplay").textContent =
         currentQuestion;
 
-    // Automatically copy question
     const status = document.getElementById("status");
 
+    // Open Bing search in a new tab
+    // Must happen directly during the button click
+    const searchURL =
+        "https://www.bing.com/search?q=" +
+        encodeURIComponent(currentQuestion);
+
+    const newTab = window.open(
+        searchURL,
+        "_blank"
+    );
+
+    // Automatically copy generated question
     try {
 
         await navigator.clipboard.writeText(currentQuestion);
 
-        status.textContent = "✓ Copied successfully!";
+        status.textContent = newTab
+            ? "✓ Copied! Bing search opened."
+            : "✓ Copied! Allow pop-ups to open Bing.";
 
     } catch (err) {
 
-        // Fallback for clipboard access
+        // Clipboard fallback
         const textarea = document.createElement("textarea");
 
         textarea.value = currentQuestion;
-
         textarea.style.position = "fixed";
         textarea.style.opacity = "0";
 
@@ -457,7 +465,7 @@ async function generate() {
         document.body.removeChild(textarea);
 
         status.textContent = copied
-            ? "✓ Copied successfully!"
+            ? "✓ Copied! Bing search opened."
             : "Unable to copy automatically.";
     }
 }
