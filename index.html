@@ -2,13 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Question Generator</title>
 <style>
     * { box-sizing: border-box; }
     html, body {
         margin: 0;
         height: 100%;
+        overflow: hidden;
         font-family: Arial, sans-serif;
         background: #f5f5f5;
     }
@@ -16,56 +17,83 @@
         max-width: 600px;
         height: 100dvh;
         margin: 0 auto;
-        padding: 16px;
+        padding: 12px;
+        padding-top: max(12px, env(safe-area-inset-top));
+        padding-bottom: max(12px, env(safe-area-inset-bottom));
         display: flex;
         flex-direction: column;
-        justify-content: center;
-        gap: 16px;
+        gap: 10px;
     }
-    .card {
-        background: #fff;
-        border-radius: 12px;
-        box-shadow: 0 2px 5px rgba(0,0,0,.12);
-        padding: 16px;
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-    }
-    h2 {
-        margin: 0;
-        font-size: 13px;
-        color: #495057;
-        text-transform: uppercase;
-        letter-spacing: .5px;
-    }
-    .value {
-        font-size: 24px;
-        font-weight: bold;
-        color: #212529;
-        overflow-wrap: anywhere;
-        min-height: 32px;
-    }
-    .value.empty {
-        color: #adb5bd;
-        font-size: 16px;
-        font-weight: normal;
-    }
-    button {
+    #goBtn {
+        flex: 0 0 auto;
         font-family: inherit;
         border: none;
         border-radius: 12px;
         background: #51cf66;
         color: #fff;
-        font-size: 20px;
+        font-size: 18px;
         font-weight: bold;
-        height: 64px;
+        height: 52px;
         cursor: pointer;
         box-shadow: 0 2px 5px rgba(0,0,0,.15);
-        transition: .15s;
     }
-    button:active { transform: scale(.97); }
+    #goBtn:active { transform: scale(.97); }
+    .list {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: grid;
+        grid-template-rows: repeat(4, 1fr);
+        gap: 10px;
+    }
+    .card {
+        min-height: 0;
+        background: #fff;
+        border: 2px solid transparent;
+        border-radius: 12px;
+        box-shadow: 0 2px 5px rgba(0,0,0,.12);
+        padding: 8px 14px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 4px;
+        text-align: left;
+        font-family: inherit;
+        cursor: pointer;
+        overflow: hidden;
+    }
+    .card:active { transform: scale(.98); }
+    .card.used { border-color: #51cf66; background: #f1fbf3; }
+    .topic {
+        flex: 0 0 auto;
+        background: #e3e5e8;
+        border-radius: 12px;
+        padding: 8px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        pointer-events: none;
+        user-select: none;
+    }
+    .topic-label {
+        font-size: 12px;
+        color: #868e96;
+    }
+    .topic-word {
+        font-size: clamp(20px, 6vw, 26px);
+        font-weight: bold;
+        color: #212529;
+        overflow-wrap: anywhere;
+    }
+    .question {
+        font-size: clamp(16px, 4.6vw, 22px);
+        font-weight: bold;
+        color: #212529;
+        overflow-wrap: anywhere;
+        line-height: 1.2;
+    }
     .status {
-        min-height: 18px;
+        flex: 0 0 auto;
+        min-height: 16px;
         font-size: 13px;
         color: #495057;
         text-align: center;
@@ -74,22 +102,21 @@
 </head>
 <body>
 <div class="app">
-    <button id="goBtn" type="button">Generate &amp; Open</button>
+    <button id="goBtn" type="button">New topic</button>
 
-    <div class="card">
-        <h2>Word</h2>
-        <div id="wordDisplay" class="value empty">Press the button</div>
+    <div class="topic">
+        <div class="topic-label">Topic</div>
+        <div id="topicWord" class="topic-word"></div>
     </div>
 
-    <div class="card">
-        <h2>Question</h2>
-        <div id="questionDisplay" class="value empty">-</div>
-    </div>
+    <div id="list" class="list"></div>
 
-    <div id="status" class="status" aria-live="polite"></div>
+    <div id="status" class="status" aria-live="polite">Tap a question to copy it and open a new tab.</div>
 </div>
 
 <script>
+    const COUNT = 4;
+
     const WORDS = [
         "phone battery","wifi router","laptop","umbrella","bicycle",
         "melatonin","tomato plant","cover letter","resume","passport",
@@ -114,7 +141,7 @@
         "how to use {w}", "how does {w} work", "how much does {w} cost", "how to choose {w}"
     ];
 
-    let currentWord = null;
+    let lastWord = null;
 
     const randomFrom = list => list[Math.floor(Math.random() * list.length)];
     const randInt = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
@@ -199,7 +226,6 @@
     /* ---------- copy (must run synchronously inside the tap) ---------- */
 
     function copyText(text) {
-        // 1) execCommand runs synchronously, so it keeps the tap's permission
         const ta = document.createElement("textarea");
         ta.value = text;
         ta.setAttribute("readonly", "");
@@ -216,7 +242,6 @@
         document.body.removeChild(ta);
         if (ok) return true;
 
-        // 2) Modern clipboard API as backup (started right now, still in the tap)
         if (navigator.clipboard && window.isSecureContext) {
             navigator.clipboard.writeText(text).catch(() => {});
             return true;
@@ -224,35 +249,60 @@
         return false;
     }
 
-    /* ---------- main action ---------- */
+    /* ---------- generate 4 questions ---------- */
 
-    function generateAndOpen() {
-        // pick a new word (not the same as last time)
-        let word;
-        do { word = randomFrom(WORDS); } while (word === currentWord);
-        currentWord = word;
+    const listEl = document.getElementById("list");
+    const statusEl = document.getElementById("status");
 
-        // build the question
-        const question = humanize(randomFrom(TEMPLATES).replace("{w}", word));
+    const topicEl = document.getElementById("topicWord");
 
-        // show them
-        const wd = document.getElementById("wordDisplay");
-        const qd = document.getElementById("questionDisplay");
-        wd.textContent = word;
-        wd.classList.remove("empty");
-        qd.textContent = question;
-        qd.classList.remove("empty");
-
-        // copy FIRST, then open the tab, both synchronously inside the tap
-        const copied = copyText(question);
-        window.open("about:blank", "_blank");
-
-        document.getElementById("status").textContent = copied
-            ? "Copied! Paste it into the new tab."
-            : "Couldn't copy automatically. Long-press the question to copy it.";
+    // 4 different templates, ideally from different question types (what/why/who/when/where/how)
+    function pickTemplates() {
+        const groups = {};
+        TEMPLATES.forEach(t => {
+            const k = t.split(" ")[0];
+            (groups[k] = groups[k] || []).push(t);
+        });
+        const kinds = Object.keys(groups).sort(() => Math.random() - 0.5).slice(0, COUNT);
+        return kinds.map(k => randomFrom(groups[k]));
     }
 
-    document.getElementById("goBtn").addEventListener("click", generateAndOpen);
+    function generate() {
+        let word;
+        do { word = randomFrom(WORDS); } while (word === lastWord);
+        lastWord = word;
+        topicEl.textContent = word;
+
+        listEl.innerHTML = "";
+        pickTemplates().forEach(tpl => {
+            const question = humanize(tpl.replace("{w}", word));
+
+            const card = document.createElement("button");
+            card.type = "button";
+            card.className = "card";
+
+            const qd = document.createElement("div");
+            qd.className = "question";
+            qd.textContent = question;
+            card.append(qd);
+
+            // copy FIRST, then open the tab, both synchronously inside the tap
+            card.addEventListener("click", () => {
+                const copied = copyText(question);
+                window.open("about:blank", "_blank");
+                card.classList.add("used");
+                statusEl.textContent = copied
+                    ? "Copied! Paste it into the new tab."
+                    : "Couldn't copy automatically. Long-press the question to copy it.";
+            });
+
+            listEl.appendChild(card);
+        });
+        statusEl.textContent = "Tap a question to copy it and open a new tab.";
+    }
+
+    document.getElementById("goBtn").addEventListener("click", generate);
+    generate();
 </script>
 </body>
 </html>
